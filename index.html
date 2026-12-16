@@ -106,9 +106,11 @@ header p{color:var(--ink2);margin-top:10px;font-size:13px;letter-spacing:.08em}
 .empty .z{font-size:56px;font-family:'LXGW WenKai Screen',serif;color:var(--line)}
 
 /* ---------- 详情弹层 ---------- */
-.overlay{display:none;position:fixed;inset:0;background:rgba(45,42,36,.45);z-index:50;
+html:has(#overlay[open]){overflow:hidden}
+.overlay::backdrop{background:transparent}
+.overlay{width:100%;height:100%;max-width:none;max-height:none;border:0;color:inherit;display:none;position:fixed;inset:0;background:rgba(45,42,36,.45);z-index:50;
   align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 16px;backdrop-filter:blur(2px)}
-.overlay.show{display:flex}
+.overlay[open]{display:flex}
 .modal{background:var(--paper);border-radius:18px;max-width:1600px;width:100%;
   border:1px solid var(--line);box-shadow:0 20px 60px rgba(40,35,20,.3);
   max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain;
@@ -337,6 +339,10 @@ footer a:hover{text-decoration:underline}
   .result-head>span{flex:1 1 0;min-width:0;font-size:11px;line-height:1.6}
 }
 </style>
+<link rel="stylesheet" href="assets/ancient.css?v=6">
+<link rel="stylesheet" href="assets/study.css?v=6">
+<link rel="stylesheet" href="assets/workshop.css">
+<link rel="stylesheet" href="assets/history.css">
 </head>
 <body>
 <div class="wrap">
@@ -349,9 +355,34 @@ footer a:hover{text-decoration:underline}
       <span class="stat-group"><span class="stat-metric"><span class="stat-label">字义</span><b>20964</b></span><i class="stat-separator" aria-hidden="true">·</i><span class="stat-metric"><span class="stat-label">词语</span><b>119817</b></span></span>
       <span class="stat-group"><span class="stat-metric"><span class="stat-label">说文字源</span><b>3947</b></span></span>
       <span class="stat-group"><span class="stat-metric"><span class="stat-label">部首</span><b id="stRd">260</b></span><i class="stat-separator" aria-hidden="true">/</i><span class="stat-metric"><span class="stat-label">康熙部首</span><b id="stRdK">213</b></span></span>
+      <span class="stat-group"><span class="stat-metric">小篆<b>11328</b></span><span class="stat-metric">说文部首<b>540</b></span></span>
+      <span class="stat-group"><span class="stat-metric">女真文<b>914</b></span><span class="stat-metric">女真部首<b>51</b></span></span>
     </div>
   </header>
+  <nav class="library-nav" aria-label="字库导航">
+    <a href="#han" aria-current="page">汉字查询</a>
+    <details name="library"><summary>古文字库</summary><div>
+      <a href="#evolution">汉字演变</a><a href="#oracle">甲骨文字典</a><a href="#bronze">金文</a><a href="#warring">战国文字</a>
+      <a href="#seal">小篆字典</a><a href="#jurchen">女真文字典</a>
+      <a href="#tangut">西夏文</a><a href="#nushu">女书</a><a href="#khitan">契丹小字</a>
+    </div></details>
+    <details name="library"><summary>说文解字</summary><div>
+      <a href="#radicals">说文部首</a><a href="#editions">版本对照</a><a href="#origins">说文字源</a>
+      <a href="#facsimile">古籍对读</a>
+    </div></details>
+    <a href="#compare">书体对比</a>
+    <details name="library"><summary>文字工具</summary><div>
+      <a href="#convert">汉字转小篆</a><a href="#reverse">小篆转汉字</a><a href="#unicode">Unicode 查询</a>
+      <a href="#stamp">篆刻排版</a><a href="#practice">书法字帖</a>
+    </div></details>
+    <details name="library"><summary>我的收藏</summary><div>
+      <a href="#favorites">收藏夹</a><a href="#recent">查询历史</a>
+    </div></details>
+  </nav>
+  <p id="storageHint" role="status" hidden></p>
+  <main id="studyPanel" hidden></main>
 
+  <main id="hanPanel">
   <div class="search-card">
     <div class="tabs">
       <button class="tab on" data-mode="smart">智能查询</button>
@@ -439,8 +470,31 @@ footer a:hover{text-decoration:underline}
 
   <div id="fontStat" class="font-stat">正在装入字体资源…</div>
   <div id="result"></div>
+  </main>
+  <main id="ancientPanel" hidden>
+    <section class="search-card">
+      <div class="ac-heading"><h2 id="acTitle"></h2><span id="acNote"></span></div>
+      <form id="acForm">
+        <div class="search-row">
+          <input id="acQuery" name="q" maxlength="64" autocomplete="off">
+          <button class="btn">查询</button>
+        </div>
+        <div id="acFilters"></div>
+      </form>
+      <div id="acExamples"></div>
+    </section>
+    <p id="acStatus" role="status"></p>
+    <div id="acResults"></div>
+  </main>
 
   <footer>
+    历史字形：<a href="assets/history/README.md" target="_blank" rel="noopener">来源与署名</a> ·
+    <a href="https://github.com/InkStain258/glyph-atlas">識印</a> / hanzi-glyphs-svg ·
+    Li Qing-sheng、Bian Yu-lin，<a href="https://doi.org/10.5281/zenodo.22467946">Oracle Bone Glyphs v0.3</a>（CC BY 4.0）<br>
+    古文字库：<a href="assets/licenses/Unicode-LICENSE.txt">Unicode 18.0</a> ·
+    <a href="fonts/ancient/SealSans-LICENSE.txt">Seal Sans（AGPL-3.0）</a> ·
+    <a href="https://github.com/Ghimist/seal-sans/tree/9372f0813770a605ec5ee068fc48660b231b3427">字体源码</a> ·
+    <a href="fonts/ancient/OFL-AlariXuwasunJurchen.txt">Alari Xuwasun Jurchen（OFL 1.1）</a><br>
     数据：《通用规范汉字表》(2013) 8105 字 · 拼音/部首/笔画/结构与频率/字义详解（来源与许可见资源说明） ·
     表外生僻字读音与异体关系 (Unicode Unihan 官方库) ·《规范字与繁体字、异体字对照表》· OpenCC ·
     开源《汉字字典》繁简异体字段 · CC-CEDICT 繁简词典<br>
@@ -453,9 +507,9 @@ footer a:hover{text-decoration:underline}
 </div>
 
 <!-- 详情弹层 -->
-<div class="overlay" id="overlay">
+<dialog class="overlay" id="overlay" aria-label="文字详情">
   <div class="modal" id="modal"></div>
-</div>
+</dialog>
 
 <script src="assets/variant-core.js?v=2"></script>
 <script src="data.js"></script>
@@ -736,6 +790,7 @@ function searchSmart(raw){
   VariantFinder.leave();
   const q = raw.trim();
   if (!q) return renderHome();
+  if (AncientFinder.routeInput(q)) return;
   if ([...q].some(isHanOne) || /^[\uE000-\uF8FF]$/u.test(q)) {
     return VariantFinder.lookup(q);
   }
@@ -807,6 +862,7 @@ function renderHome(){
 }
 
 function renderPinyin(key, exact, prefix, raw){
+  LibraryStore.record('han',raw);
   const version = queryVersion;
   let idxs = exact.slice();
   let title = `拼音 <span class="zi">${esc(raw)}</span>`;
@@ -1173,6 +1229,7 @@ function openExtDetail(w, opts){
 }
 function renderDetail(r, opts){
   const zi = r.c, trad = r.t || r.c;
+  LibraryStore.record('han',zi);
   const i = opts.idx;
   const missing = missingStyles(r);
   const stylesHtml = STYLES.map(([cls, name, src, hot, fam, bit]) => {
@@ -1224,6 +1281,9 @@ function renderDetail(r, opts){
       <div class="m-zi"${opts.ext ? ` style="font-family:var(--lookup-font)"` : ''}>${zi}</div>
       <div class="m-info">
         <div>拼音 <b>${r.p.map(esc).join(' / ')}</b></div>
+        <a class="ac-link" href="#seal?q=${encodeURIComponent(zi)}">查小篆</a>
+        <a class="ac-link" href="#evolution?q=${encodeURIComponent(zi)}">汉字演变</a>
+        ${LibraryStore.button(zi)}
         ${r.r ? `<div>部首 <b>${esc(r.r)}</b>${r.kr ? `<small style="color:var(--faint);font-size:11px"> · 康熙 ${esc(r.kr)}部</small>` : ''}</div>` : ''}
         ${r.s ? `<div>笔画 <b>${r.s}</b></div>` : ''}
         ${r.st ? `<div>结构 <b>${ST_TXT[r.st] || esc(r.st)}</b></div>` : ''}
@@ -1251,9 +1311,7 @@ function renderDetail(r, opts){
       ${missing.length ? ` · 「未收录」表示该书的字库本身没有这个字的字形（${missing.join('、')}），非网络问题` : ''}
       ${opts.ext ? ' · 生僻字形多未收入书法字库，缺失属正常现象' : ''}</div>`;
 
-  $('overlay').classList.add('show');
-  $('modal').scrollTop = 0;
-  $('close').onclick = closeDetail;
+  showDetail();
   document.querySelectorAll('#modal .var-item[data-i]').forEach(el =>
     el.onclick = () => openDetail(+el.dataset.i));
   if (i != null) {
@@ -1432,7 +1490,6 @@ function varSection(r){
 
 /* 表外异体字的独立详情：展示字形、来源、对应正字、部件结构 */
 function openVariantDetail(ch){
-  closeDetail();
   return VariantFinder.lookup(ch);
 }
 /* 异体字详情共用弹层：大字形 + 自定义内容 */
@@ -1442,9 +1499,7 @@ function showMini(ch, body){
     `<div class="m-info"><span class="lv">表外字</span><div>不在《通用规范汉字表》8105 字内</div></div>` +
     `<button type="button" class="m-close" id="close" aria-label="关闭详情">✕</button></div>${body}` +
     `<div class="m-foot">字形使用网页字体或本机字体显示</div>`;
-  $('overlay').classList.add('show');
-  $('modal').scrollTop = 0;
-  $('close').onclick = closeDetail;
+  showDetail();
   document.querySelectorAll('#modal .var-item[data-i]').forEach(el =>
     el.onclick = () => openDetail(+el.dataset.i, {from: ch, type: (VI[ch] || [[0, 1]])[0][1]}));
 }
@@ -1502,11 +1557,28 @@ function navDetail(i, dir){
   const np = (pos + dir + list.length) % list.length;
   openDetail(list[np]);
 }
-function closeDetail(){ $('overlay').classList.remove('show'); }
+function showDetail(){
+  const overlay = $('overlay');
+  if (!overlay.open) overlay.showModal();
+  $('modal').scrollTop = 0;
+  $('close').onclick = closeDetail;
+  $('close').focus({preventScroll:true});
+}
+function detailPanel(title){
+  $('modal').innerHTML = `<div class="m-head detail-heading"><h2>${esc(title)}</h2>
+    <button type="button" class="m-close" id="close" aria-label="关闭详情">✕</button></div>
+    <div class="detail-content"></div>`;
+  showDetail();
+  return $('modal').lastElementChild;
+}
+function closeDetail(){
+  $('overlay').close();
+  $('modal').replaceChildren();
+}
+$('overlay').oncancel = e => { e.preventDefault(); closeDetail(); };
 $('overlay').onclick = e => { if (e.target === $('overlay')) closeDetail(); };
 document.addEventListener('keydown', e => {
-  if (!$('overlay').classList.contains('show')) return;
-  if (e.key === 'Escape') closeDetail();
+  if (!$('overlay').open || e.target.closest('input,select,textarea')) return;
   if (e.key === 'ArrowLeft') $('prev') && $('prev').click();
   if (e.key === 'ArrowRight') $('next') && $('next').click();
 });
@@ -1588,7 +1660,7 @@ function submitQuery(){
   else searchSmart(v);
 }
 $('go').onclick = submitQuery;
-$('q').addEventListener('keydown', e => { if (e.key === 'Enter') submitQuery(); });
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); submitQuery(); } });
 $('q').addEventListener('input', () => { if (mode === 'radical') buildRadbar($('q').value); });
 $('geneGo').onclick = () => renderGene($('geneText').value);
 
@@ -1648,6 +1720,15 @@ syncQueryViewport();
 loadFontCss();
 setTimeout(() => fontStatCheck(2), 5000);
 </script>
-<script src="assets/variant-finder.js?v=4"></script>
+<script src="assets/variant-finder.js?v=6"></script>
+<script src="assets/ancient-core.js?v=3"></script>
+<script src="assets/script-library.js?v=6"></script>
+<script src="assets/study-core.js"></script>
+<script src="assets/library-store.js?v=4"></script>
+<script src="assets/workshop-core.js"></script>
+<script src="assets/workshop.js"></script>
+<script src="assets/study.js?v=6"></script>
+<script src="assets/history.js?v=6"></script>
+<script src="assets/ancient-finder.js?v=6"></script>
 </body>
 </html>

@@ -1,0 +1,27 @@
+.library-nav details div{max-height:65vh;overflow:auto}
+.hist-group{margin-top:16px;padding:20px;border:1px solid var(--line);background:var(--card);border-radius:12px}
+.hist-group h3{font:24px/1.7 var(--lookup-font);margin-bottom:12px}
+.hist-group h3 a{font:14px system-ui}
+.hist-group h4{font:20px 'LXGW WenKai Screen',serif;color:var(--ochre);margin-bottom:10px}
+.hist-grid,.hist-trail,.hist-books{display:grid;gap:12px}
+.hist-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.hist-trail{grid-template-columns:repeat(5,minmax(0,1fr));text-align:center}
+.hist-trail>div,.hist-grid figure{background:var(--paper);padding:14px 8px;border-radius:8px;text-align:center}
+.hist-glyph,.hist-unavailable{display:block;font-size:68px;font-weight:400;line-height:1.5;color:var(--ink);font-synthesis:none}
+.hist-glyph.waiting{visibility:hidden}
+.hist-unavailable{font:13px/5 system-ui;color:var(--cinnabar)}
+.hist-group figcaption,.hist-group p{font-size:13px;color:var(--ink2);overflow-wrap:anywhere}
+.hist-group summary{margin-top:10px;cursor:pointer;color:var(--cinnabar)}
+.hist-group .ac-glyph{font-size:68px;line-height:1.5;margin:0}
+.hist-books{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+.hist-books figure{padding-top:16px;border-top:1px solid var(--line)}
+.hist-group .hist-quote{font:20px/1.8 var(--lookup-font);color:var(--ink)}
+.hist-page{display:block;position:relative;margin:10px auto;cursor:zoom-in}
+.hist-page img{display:block;width:100%}
+.hist-page i{position:absolute;transform:translate(-50%,-50%);width:5%;height:8%;outline:2px solid var(--cinnabar);background:#df361317}
+@media(max-width:740px){
+  .hist-group{padding:12px}
+  .hist-trail,.hist-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hist-books{grid-template-columns:minmax(0,1fr)}
+  .hist-group h3{font-size:21px}
+}

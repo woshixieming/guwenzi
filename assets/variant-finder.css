@@ -18,7 +18,6 @@
 #result .vf-card .big.glyph-unavailable,.vf-result .original.glyph-unavailable{font-size:16px;color:var(--ink2)}
 .vf-card .rd{overflow-wrap:anywhere}
 .vf-card .py{min-height:18px}
-#vfReturnList{display:block;margin-top:18px}
 .vf-result{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:12px 0}
 .vf-result .original{font:64px/1.2 var(--lookup-font);margin-right:15px}
 .vf-result .candidate{font:38px/1.4 var(--lookup-font);color:var(--cinnabar)}

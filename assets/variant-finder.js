@@ -6,7 +6,6 @@
   const OCR_AVAILABLE = false; // 截图找字暂未开放，保留接入代码供后续恢复。
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let data = null, loading = null, page = 0, current = [], query = 0;
-  let listReturn = null;
   let submode = 'radical', ocrReady = false, ocrAbort = null, statusVersion = 0;
   let image = null, imageVersion = 0, selection = null, dragStart = null, crop = '';
   const canvas = $('vfCanvas'), ctx = canvas.getContext('2d');
@@ -69,26 +68,6 @@
     $('vfPrevious').onclick = () => { page--; paginate(); };
     $('vfNext').onclick = () => { page++; paginate(); };
   }
-  function returnToList(){
-    const {character, top} = listReturn;
-    listReturn = null;
-    ++query;
-    paginate();
-    const card = $('result').querySelector(`[data-vchar="${CSS.escape(character)}"]`);
-    card.focus({preventScroll:true});
-    window.scrollBy(0, card.getBoundingClientRect().top - top);
-  }
-  function showLookup(html){
-    const result = $('result');
-    const back = listReturn ? '<button type="button" class="copy-btn" id="vfReturnList">返回列表</button>' : '';
-    result.innerHTML = back + html;
-    if (listReturn) {
-      const button = $('vfReturnList');
-      button.onclick = returnToList;
-      button.focus({preventScroll:true});
-      button.scrollIntoView({block:'start'});
-    }
-  }
   async function filter(){
     const version = ++query;
     const opts = options();
@@ -103,7 +82,6 @@
       await ensure();
       if (version !== query || active() !== 'variant' || submode !== 'radical') return;
       if ($('vfRadical').options.length < 2) radicalControls();
-      listReturn = null;
       current = core.filter(data,opts); page = 0; paginate();
       status('按原字自身的部首与笔画检索。看不清笔画可先留空；候选字显示为方框时，仍可复制字符与编码核对。');
     } catch (error) {
@@ -112,28 +90,31 @@
   }
   async function lookup(raw){
     const version = ++query;
+    const result = detailPanel('汉字与异体字');
+    const showLookup = html => { result.innerHTML = html; };
     const chs = [...raw.trim()];
     if (chs.length !== 1) {
       showLookup('<div class="vf-result">请粘贴一个汉字；不知道原字时，可按部首、笔画或部件查找。</div>');
       return;
     }
     const ch = chs[0], expectedMode = active();
-    $('result').innerHTML = '<div class="vf-result">正在查找对应关系…</div>';
+    result.innerHTML = '<div class="vf-result">正在查找对应关系…</div>';
     try {
       await ensure();
-      if (version !== query || expectedMode !== active()) return;
+      if (!result.isConnected || version !== query || expectedMode !== active()) return;
       if (!core.isHan(ch) && !data.chars[ch]) {
         showLookup('<div class="vf-result">请粘贴一个汉字；不知道原字时，可按部首、笔画或部件查找。</div>');
         return;
       }
-      renderLookup(ch);
+      showLookup(renderLookup(ch));
     } catch (error) {
-      if (version !== query || expectedMode !== active()) return;
+      if (!result.isConnected || version !== query || expectedMode !== active()) return;
       showLookup('<div class="vf-result">异体字索引加载失败。<button type="button" class="copy-btn" id="vfRetry">重试</button></div>');
       $('vfRetry').onclick = () => lookup(ch);
     }
   }
   function renderLookup(ch){
+    LibraryStore.record('han',ch);
     const r = data.chars[ch], matches = core.matches(data,ch);
     const definite = matches.filter(x => !x.reference);
     const warning = r?.std ? '本字也在规范字表中，不能一律替换；人名、地名尤其需要核对原文。' :
@@ -144,6 +125,7 @@
       (source ? `<p><a href="${source}" target="_blank" rel="noopener noreferrer">查阅 Unicode 字形</a></p>` :
         !core.isHan(ch) ? '<p>私用区编码，字形由来源字库定义。</p>' : '') +
       `<p>${escape(warning)}</p><button type="button" class="copy-btn" data-copy="${escape(ch)}">复制原字</button> <button type="button" class="copy-btn" data-detail="${escape(ch)}">查看原字详情</button></div>`;
+    html += LibraryStore.button(ch);
     for (const m of matches) {
       const target = data.chars[m.character];
       html += `<div class="vf-result"><span class="candidate">${escape(m.character)}</span> ${escape(target?.p?.join(' / ') || '')}` +
@@ -153,7 +135,7 @@
     }
     if (r?.k?.length) html += `<div class="vf-result"><p>原字部件结构（用于检索，不代表字源）</p><p>${escape(r.k.map(parts => parts.join(' + ')).join(' / '))}</p></div>`;
     if (!matches.length) html += '<div class="vf-result">没有对应关系不代表原字不存在或写错。可以更换部首条件继续查找。</div>';
-    showLookup(html);
+    return html;
   }
   async function checkStatus(){
     const version = ++statusVersion;
@@ -287,7 +269,6 @@
   }
   function setSubmode(value){
     ++query; ++statusVersion; submode = value; cancelOcr();
-    listReturn = null;
     $('vfRadicalMode').hidden = value !== 'radical';
     $('vfOcrMode').hidden = value !== 'ocr' || !OCR_AVAILABLE;
     $('vfOcrUnavailable').hidden = value !== 'ocr' || OCR_AVAILABLE;
@@ -305,7 +286,7 @@
       catch (error) { status('异体字索引加载失败，请点击“筛选”重试。',true); }
     }
   }
-  function leave(){ ++query; ++statusVersion; listReturn = null; cancelOcr(); clearCandidates(); }
+  function leave(){ ++query; ++statusVersion; cancelOcr(); clearCandidates(); }
   $('vfFilter').onclick = () => { filter(); if (data) radicalControls(); };
   $('vfReset').onclick = () => {
     $('vfRadical').value=''; $('vfStrokes').value=''; $('vfParts').value='';
@@ -334,11 +315,10 @@
   $('vfOcrCandidates').onclick = event => {
     const button = event.target.closest('[data-ocrchar]'); if (button) lookup(button.dataset.ocrchar);
   };
-  $('result').addEventListener('click',async event => {
+  document.addEventListener('click',async event => {
     const button = event.target.closest('[data-vchar],[data-copy],[data-detail]'); if(!button) return;
     if (button.dataset.vchar) {
       const character = button.dataset.vchar;
-      listReturn = {character, top:button.getBoundingClientRect().top};
       return lookup(character);
     }
     if (button.dataset.copy) {

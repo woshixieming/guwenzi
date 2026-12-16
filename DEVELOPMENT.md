@@ -2,6 +2,10 @@
 
 项目介绍及第三方资源来源见 [README](README.md)。本文集中说明本地运行、数据维护与发布流程。
 
+Unicode 18.0 字库、整段转换、书体对比、说文版本与本机收藏的实现、验收命令及后续规划见 [古文字功能开发计划](ROADMAP.md)。
+
+篆刻、字帖及新增文字库的验收用例见 [第三期记录](ROADMAP.md#第三期--排版和文字专题)。更新字表或字体时，在根目录执行 `node tests/phase3.test.cjs` 与 `shasum -a 256 -c tests/phase3-assets.sha256`。
+
 ## 本地启动
 
 需要 Python 3。在项目根目录执行：
@@ -11,6 +15,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 浏览器访问 <http://127.0.0.1:8000/>。
+
+第四期可直接访问 [汉字演变](http://127.0.0.1:8000/#evolution?q=水) 和 [古籍对读](http://127.0.0.1:8000/#facsimile?q=天)。运行 `node tests/history.test.cjs` 与 `shasum -a 256 -c tests/history-assets.sha256` 检查字头、题记、字体范围、扫描页与资源完整性。来源和栏次说明见 [历史字形资源说明](assets/history/README.md)。
 
 项目已包含运行所需的生成数据，无需重新构建字库。
 书法字体、笔顺组件及完整笔顺数据均已随项目保存，启动本地服务后无需访问外部 CDN。

@@ -1,0 +1,46 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+require('../assets/ancient-core.js');
+const core = globalThis.AncientCore;
+const read = file => fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+const seal = core.parseSources(read('assets/ucd/SealSources.txt'),'seal');
+const jur = core.parseSources(read('assets/ucd/JurchenSources.txt'),'jurchen');
+const blocks = core.parseBlocks(read('assets/ucd/Blocks.txt'));
+const chars = vm.runInNewContext(read('data.js') + '\nHANZI.chars');
+const variants = JSON.parse(read('assets/variant-index.json')).chars;
+const find = q => core.sealMatches(seal.rows,q,c => chars.find(x => x.c === c)?.f || []);
+
+assert.equal(seal.rows.length,11328);
+assert.equal(seal.radicals.length,540);
+assert.ok(seal.radicals.every((r,i) => r.id === i+1 && r.han && r.count));
+assert.ok(seal.rows.every(r => variants[r.han]));
+assert.equal(new Set(seal.rows.map(r => r.han)).size,11230);
+assert.deepEqual(find('城').map(r => r.cp),[0x3f8a3,0x3f8a4]);
+assert.deepEqual(find('发').map(r => r.han).sort(),['發','髮']);
+assert.equal(find('龙')[0].han,'龍');
+assert.equal(find('U+3EF5E')[0].han,'水');
+assert.equal(find('水')[0].fields.kSEAL_THXSrc,'TH-07599');
+assert.equal(find(String.fromCodePoint(0x3ef5e))[0].radicals[0],410);
+assert.deepEqual(find('0x3D3AB')[0].radicals,[22,320]);
+assert.equal(seal.radicals[319].han,'欠');
+assert.equal(find('两个').length,0);
+assert.equal(jur.rows.length,914);
+assert.equal(jur.radicals.length,51);
+assert.equal(jur.rows.filter(r => r.reading).length,806);
+assert.equal(core.jurchenMatches(jur.rows,'','','',true).length,30);
+assert.ok(jur.rows.every(r => r.strokes && r.fields.kJURC_Src && jur.radicals[r.radicals[0]-1]));
+for (const term of ['tumən','10000','U+18E01','NC:002.04']) {
+  assert.ok(core.jurchenMatches(jur.rows,term,1,3,true).some(r => r.cp === 0x18e01));
+}
+assert.equal(core.jurchenMatches(jur.rows,'U+18E01',1,4,true).length,0);
+assert.equal(core.script(0x191d2),'jurchenRadical');
+assert.equal(core.script(0x19192),'');
+assert.equal(core.parseCode('𠮷'),0x20bb7);
+assert.equal(core.parseCode('0x6c34'),0x6c34);
+assert.equal(core.code(65),'U+0041');
+for (const s of ['','U+D800','0x110000','U+XYZ','\udfff','汉字']) assert.equal(core.parseCode(s),null);
+assert.equal(blocks.find(b => b.first === 0x3d000).name,'Seal');
+assert.throws(() => core.parseSources('','seal'));
+console.log('古文字数据、部首归属、检索与码位边界校验通过');
